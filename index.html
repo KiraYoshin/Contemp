@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Globalization Quiz Reviewer</title>
+
+<style>
+  :root{
+    --bg:#0d0f14; --card:#151821; --accent:#1e90ff; --accent-glow:0 0 12px #1e90ff;
+    --text:#e9ecf2; --muted:#9aa3b2; --radius:10px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;margin:0;padding:28px;}
+  .wrap{max-width:980px;margin:0 auto;background:var(--card);padding:28px;border-radius:14px;
+        box-shadow:0 10px 40px rgba(0,0,0,.6);border:1px solid #232734;}
+  h1{margin:0 0 18px 0;color:var(--accent);text-shadow:var(--accent-glow);text-align:center;}
+  .meta{color:var(--muted);text-align:center;margin-bottom:18px;}
+  .q{background:#141822;padding:14px;border-radius:10px;margin-bottom:12px;border-left:4px solid var(--accent);
+     transition:.12s;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  .q:hover{transform:translateX(6px);box-shadow:0 12px 30px rgba(30,144,255,0.08);}
+  .q strong{display:block;margin-bottom:8px;}
+  .choices label{display:block;cursor:pointer;padding:6px 0;color:var(--text);}
+  input[type="radio"]{transform:scale(1.15);margin-right:8px;accent-color:var(--accent);}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  button{background:var(--accent);color:#000;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;
+         box-shadow:var(--accent-glow);font-weight:600}
+  button.secondary{background:#0b1220;color:var(--text);border:1px solid rgba(255,255,255,.04)}
+  #result{margin-top:18px;font-size:20px;color:var(--accent);font-weight:700}
+  #answers{margin-top:14px;background:#0f1724;padding:12px;border-radius:10px;border-left:4px solid #6df6ff;color:var(--muted)}
+  .small{font-size:13px;color:var(--muted);margin-top:8px}
+  @media(max-width:640px){ .wrap{padding:16px} button{width:100%} .controls{flex-direction:column} }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<h1>Globalization Quiz Reviewer</h1>
+<p class="meta">Coverage: definitions, effects, issues, pros & cons, inequality</p>
+
+<form id="quiz"></form>
+
+<div class="controls">
+  <button id="submitBtn" type="button">Submit answers</button>
+  <button id="showKeyBtn" type="button" class="secondary">Show answer key</button>
+  <div style="flex:1"></div>
+  <div class="small">Refresh page to retake.</div>
+</div>
+
+<div id="result" aria-live="polite"></div>
+<div id="answers" style="display:none"></div>
+</div>
+
+<script>
+// ======= QUESTIONS (based on the PDF content) =======
+const questions = [
+{q:"In simple words, what is globalization?", choices:[
+"Isolation of countries from the world",
+"Process by which people and goods move easily across borders",
+"Only cultural exchange between nations",
+"Only technology sharing"
+], correct:1},
+
+{q:"Globalization mainly involves the integration of:", choices:[
+"Families and religions",
+"Mountains and rivers",
+"Markets, trade, and investments",
+"Languages only"
+], correct:2},
+
+{q:"Which best describes globalization as a short summary?", choices:[
+"Decreasing interaction between countries",
+"Increasing integration of economies worldwide",
+"Only migration of people to cities",
+"Only internet connection expansion"
+], correct:1},
+
+{q:"Which of the following commonly moves across borders due to globalization?", choices:[
+"Goods, services, and capital",
+"Plants only",
+"Weather systems",
+"Mountains"
+], correct:0},
+
+{q:"Which is a positive effect of globalization on consumers?", choices:[
+"Fewer choices of products",
+"Higher prices for basic goods",
+"Access to wider variety of goods at lower cost",
+"No imported goods"
+], correct:2},
+
+{q:"How does globalization generally affect the cost of manufacturing?", choices:[
+"It increases cost",
+"It has no effect",
+"It decreases cost",
+"It stops manufacturing"
+], correct:2},
+
+{q:"Lower manufacturing cost often leads to:", choices:[
+"Higher selling price",
+"Lower standard of living",
+"Lower price of goods for consumers",
+"No change in prices"
+], correct:2},
+
+{q:"Which issue is most often associated with globalization?", choices:[
+"Guaranteed employment",
+"Job loss due to outsourcing",
+"Elimination of migration",
+"Decrease in world trade"
+], correct:1},
+
+{q:"Job loss due to globalization is particularly common in:", choices:[
+"Developing countries only",
+"Rural villages only",
+"Developed countries where jobs are outsourced",
+"Countries without internet"
+], correct:2},
+
+{q:"What does outsourcing mean in globalization?", choices:[
+"Hiring workers from home only",
+"Moving services or labor to other countries",
+"Stopping trade",
+"Banning migration"
+], correct:1},
+
+{q:"Global income inequality refers to:", choices:[
+"Equal distribution of income among all people",
+"Differences in income between individuals and nations",
+"Only poverty in cities",
+"Only wealth of global companies"
+], correct:1},
+
+{q:"How does globalization affect people’s daily lives?", choices:[
+"It removes all jobs",
+"It decreases product availability",
+"It increases access to goods and services",
+"It stops communication"
+], correct:2},
+
+{q:"Which social change is linked to globalization?", choices:[
+"Less urbanization",
+"Movement of people from rural to urban areas",
+"Decrease in city population",
+"End of migration"
+], correct:1},
+
+{q:"Rapid urbanization in developing countries is often associated with:", choices:[
+"Improved housing for all",
+"Substandard living conditions for many",
+"No traffic problems",
+"No pollution"
+], correct:1},
+
+{q:"Which negative social effect is mentioned in relation to globalization?", choices:[
+"Decrease in communication",
+"Increase in social and domestic violence",
+"End of family relationships",
+"No cultural change"
+], correct:1},
+
+{q:"Which statement about ignoring globalization is most accurate?", choices:[
+"It is easy to completely avoid globalization",
+"It has no effect on life today",
+"It is difficult to ignore because it affects daily life",
+"It only affects governments, not individuals"
+], correct:2},
+
+{q:"Which is NOT typically considered a result of globalization?", choices:[
+"Increased connectedness",
+"Growth of international trade",
+"Integration of economies",
+"Complete removal of cultural differences"
+], correct:3},
+
+{q:"Which is a good thing often associated with globalization?", choices:[
+"No access to technology",
+"Greater exchange of ideas and culture",
+"Elimination of all jobs",
+"Reduced communication"
+], correct:1},
+
+{q:"Which is a bad thing often associated with globalization?", choices:[
+"More choices for consumers",
+"Lower prices",
+"Job displacement and inequality",
+"Better access to information"
+], correct:2},
+
+{q:"Which of the following best sums up globalization?", choices:[
+"Isolation of countries",
+"Complete political union",
+"Growing connection and interdependence of the world",
+"Removal of all borders"
+], correct:2}
+];
+
+// ===== build quiz =====
+const quiz = document.getElementById('quiz');
+
+questions.forEach((item, idx) => {
+  const block = document.createElement('div');
+  block.className = 'q';
+  let inner = `<strong>${idx+1}. ${item.q}</strong><div class="choices">`;
+  item.choices.forEach((ch,i)=> inner += `<label><input type="radio" name="q${idx}" value="${i}"> ${String.fromCharCode(65+i)}. ${ch}</label>`);
+  inner += `</div>`;
+  block.innerHTML = inner;
+  quiz.appendChild(block);
+});
+
+// ===== submit behavior =====
+const submitBtn = document.getElementById('submitBtn');
+const showKeyBtn = document.getElementById('showKeyBtn');
+const resultDiv = document.getElementById('result');
+const answersDiv = document.getElementById('answers');
+
+submitBtn.addEventListener('click', () => {
+  document.querySelectorAll('input[type="radio"]').forEach(i=> i.disabled = true);
+
+  let score = 0;
+  questions.forEach((q, i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const val = sel ? Number(sel.value) : null;
+    if(val === q.correct) score++;
+  });
+
+  resultDiv.textContent = `Score: ${score} / ${questions.length}`;
+  answersDiv.style.display = 'none';
+  answersDiv.innerHTML = '';
+});
+
+showKeyBtn.addEventListener('click', () => {
+  let html = '<h3>Answer Key</h3>';
+  html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">';
+  questions.forEach((q,i)=> {
+    html += `<div><strong>${i+1}.</strong> ${String.fromCharCode(65+q.correct)}. ${q.choices[q.correct]}</div>`;
+  });
+  html += '</div>';
+  answersDiv.innerHTML = html;
+  answersDiv.style.display = 'block';
+
+  document.querySelectorAll('input[type="radio"]').forEach(i=> i.disabled = true);
+});
+</script>
+</body>
+</html>
